@@ -1,0 +1,15 @@
+name = "field-survey-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-05"
+workers_dev = true
+[[d1_databases]]
+binding = "DB"
+database_name = "field-survey-registry"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "../../database/d1/migrations"
+[[r2_buckets]]
+binding = "RECORDS"
+bucket_name = "field-survey-encrypted-records"
+[vars]
+APP_ENV = "development"
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"

@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Field Survey System API
+  version: 0.1.0
+  description: Initial contract; the identity issuer and full administrator API are not yet implemented.
+servers:
+  - url: https://YOUR_WORKER.workers.dev
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200': { description: Service health }
+  /v1/records:
+    post:
+      summary: Reserve a unique phone fingerprint and upload a multi-recipient encrypted envelope
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recordId, phoneNumber, encryptedEnvelope]
+              properties:
+                recordId: { type: string, format: uuid }
+                phoneNumber: { type: string, description: Indian mobile or complete landline, normalized server-side }
+                encryptedEnvelope:
+                  type: object
+                  required: [version, algorithm, ciphertext, wrappedKeys]
+                  properties:
+                    version: { const: 1 }
+                    algorithm: { type: string }
+                    ciphertext: { type: string }
+                    wrappedKeys: { type: object, minProperties: 2 }
+      responses:
+        '201': { description: Number reserved and encrypted envelope uploaded }
+        '409': { description: Duplicate phone number or registry conflict }
+        '422': { description: Invalid Indian telephone number }
+        '503': { description: Temporary upload failure; retry using the same recordId }
+  /v1/operator/recent-records:
+    get:
+      summary: Get the authenticated operator's unexpired encrypted recent records on any registered device
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Encrypted recent records belonging only to this operator }
+  /internal/sync/pending:
+    get:
+      summary: Laptop-only pending encrypted records
+      security: [{ laptopSyncToken: [] }]
+      responses:
+        '200': { description: Pending encrypted envelopes }
+  /internal/sync/ack:
+    post:
+      summary: Acknowledge records only after successful PostgreSQL commit
+      security: [{ laptopSyncToken: [] }]
+      responses:
+        '200': { description: Acknowledgement result }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    laptopSyncToken: { type: apiKey, in: header, name: X-Laptop-Sync-Token }
