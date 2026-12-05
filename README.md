@@ -129,22 +129,22 @@ python3 -m py_compile services/laptop_sync/fetch_pending.py scripts/generate_sec
 
 ## 5. Git / private GitHub
 
-Initialize local Git if you downloaded the ZIP:
+The ZIP includes a local Git repository with `main` and `develop` branches already initialized. Check it with:
 
 ```bash
-git init -b main
-git add .
-git commit -m "chore: initialize field survey system"
-git switch -c develop
+git status
+git branch --list
 ```
 
-Create a **private** repository under your own GitHub account, then connect it:
+Create a **private** repository under your own GitHub account, then connect and push:
 
 ```bash
 git remote add origin YOUR_PRIVATE_GITHUB_REPOSITORY_URL
 git push -u origin main
 git push -u origin develop
 ```
+
+If you use the separate `.gitbundle` instead, restore it with `git clone field-survey-system.gitbundle field-survey-system`.
 
 Never commit `.env`, `.dev.vars`, access tokens, JWT/HMAC/encryption keys, contact records, exported spreadsheets, database dumps or backups.
 
